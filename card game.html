@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover" />
+<title>🎴 كروت القدر | تفاعل ناري</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap');
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background: radial-gradient(circle at 10% 30%, #0a0f1e, #03050b);
+    font-family: 'Tajawal', sans-serif;
+    min-height: 100vh;
+    padding: 16px 20px 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  /* خلفية نجوم متحركة */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: radial-gradient(2px 2px at 20px 30px, #fff, rgba(0,0,0,0)),
+                      radial-gradient(1px 1px at 60px 120px, #ffb347, rgba(0,0,0,0));
+    background-size: 200px 200px, 150px 150px;
+    background-repeat: repeat;
+    opacity: 0.25;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  #knight-credit {
+    position: fixed;
+    top: 12px;
+    right: 18px;
+    font-family: 'Tajawal', monospace;
+    font-weight: 800;
+    font-size: 26px;
+    background: linear-gradient(135deg, #ffb347, #ff6b6b);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: 0 0 8px rgba(255,107,107,0.6);
+    z-index: 999;
+    letter-spacing: 1px;
+    backdrop-filter: blur(4px);
+    padding: 4px 12px;
+    border-radius: 40px;
+    background-color: rgba(0,0,0,0.3);
+  }
+
+  h1 {
+    font-size: clamp(2rem, 8vw, 3.6rem);
+    font-weight: 800;
+    background: linear-gradient(120deg, #FFDEE9, #FFB5A7, #FF6A88);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin: 0 0 12px 0;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.3);
+    letter-spacing: -0.5px;
+    animation: shimmer 4s linear infinite;
+  }
+
+  @keyframes shimmer {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 200% 50%; }
+  }
+
+  .inputs-container {
+    background: rgba(15, 25, 45, 0.55);
+    backdrop-filter: blur(12px);
+    border-radius: 60px;
+    padding: 12px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 15px;
+    margin: 20px 0 15px;
+    border: 1px solid rgba(255, 180, 120, 0.4);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+  }
+
+  input {
+    background: rgba(10, 20, 35, 0.85);
+    border: 1.5px solid rgba(255, 140, 80, 0.6);
+    border-radius: 50px;
+    padding: 14px 22px;
+    font-size: 1rem;
+    font-weight: 500;
+    color: #fff3e0;
+    width: 200px;
+    transition: all 0.25s ease;
+    font-family: 'Tajawal', sans-serif;
+    text-align: center;
+    letter-spacing: 0.5px;
+  }
+
+  input:focus {
+    outline: none;
+    border-color: #ff9966;
+    box-shadow: 0 0 0 3px rgba(255, 100, 70, 0.5);
+    background: #0f1a2c;
+    transform: scale(1.02);
+  }
+
+  input::placeholder {
+    color: #b0aacc;
+    font-weight: 400;
+  }
+
+  .buttons-container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 20px;
+    margin: 15px 0 15px;
+  }
+
+  button {
+    background: linear-gradient(95deg, #1e2a3e, #0f172a);
+    border: none;
+    padding: 12px 28px;
+    border-radius: 60px;
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: #ffeedd;
+    cursor: pointer;
+    box-shadow: 0 8px 14px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,140,80,0.3);
+    transition: all 0.2s ease;
+    font-family: 'Tajawal', sans-serif;
+    letter-spacing: 1px;
+    backdrop-filter: blur(4px);
+  }
+
+  button:hover {
+    transform: translateY(-3px);
+    background: linear-gradient(95deg, #ff6a4b, #ff3b2f);
+    box-shadow: 0 12px 20px rgba(255, 70, 50, 0.4);
+    color: white;
+  }
+
+  button:active {
+    transform: translateY(2px);
+  }
+
+  .message {
+    background: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(8px);
+    border-radius: 60px;
+    padding: 12px 24px;
+    margin: 12px auto;
+    width: fit-content;
+    max-width: 90%;
+    text-align: center;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #ffefcf;
+    border-right: 4px solid #ff884d;
+    border-left: 4px solid #ff884d;
+    box-shadow: 0 4px 12px black;
+  }
+
+  #turnDisplay {
+    font-size: 1.4rem;
+    background: linear-gradient(145deg, #1f1b2e, #110e1c);
+    border-right: 3px solid #ffaa66;
+    border-left: 3px solid #ffaa66;
+    color: #FFC085;
+    text-shadow: 0 0 6px #ff6a3d;
+  }
+
+  #resultMessage {
+    font-size: 1rem;
+    min-height: 70px;
+    background: #0b0e1ad9;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+  }
+
+  .cards-container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 18px;
+    margin: 30px 0 20px;
+    perspective: 800px;
+  }
+
+  /* تصميم الكرت الأساسي */
+  .card {
+    width: 110px;
+    height: 160px;
+    background: linear-gradient(145deg, #181e2c, #0c1120);
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3.4rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+    box-shadow: 0 20px 28px -12px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.1);
+    border: 1px solid rgba(255, 160, 80, 0.4);
+    color: #f7e9d7;
+    text-shadow: 0 2px 5px black;
+    position: relative;
+    transform-style: preserve-3d;
+  }
+
+  /* تأثير الضغط الرهيب */
+  .card:active {
+    transform: scale(0.92) translateY(4px);
+    transition: 0.05s;
+    filter: brightness(1.2);
+    box-shadow: 0 5px 12px black;
+  }
+
+  /* كلاس الإبريق (التفاعل عند الضغط) */
+  .card-click-effect {
+    animation: cardPop 0.2s ease-out forwards;
+  }
+
+  @keyframes cardPop {
+    0% { transform: scale(1); filter: brightness(1); }
+    50% { transform: scale(0.94); filter: brightness(1.3); box-shadow: 0 0 0 3px rgba(255,200,100,0.8);}
+    100% { transform: scale(1); filter: brightness(1); }
+  }
+
+  /* الألوان المميزة للكروت بعد فتحها (واضحة و صارخة) */
+  .card.red {
+    background: linear-gradient(135deg, #e31b23, #a01020);
+    box-shadow: 0 0 20px #ff3b4a, inset 0 0 12px rgba(255, 215, 0, 0.6);
+    color: #fff8e7;
+    text-shadow: 0 0 10px #ffaa77;
+    border: 1px solid #ff9f6e;
+  }
+
+  .card.green {
+    background: linear-gradient(135deg, #10b85e, #0a7a3c);
+    box-shadow: 0 0 22px #44ff88, inset 0 0 14px #ccffdd;
+    color: #f0fff0;
+    text-shadow: 0 0 8px #aaffaa;
+    border: 1px solid #b0ffb0;
+  }
+
+  .card.gray {
+    background: linear-gradient(135deg, #6670fc, #7869ff);
+    box-shadow: 0 6px 14px rgba(0,0,0,0.5);
+    color: #f0f0ff;
+    border: 1px solid #7b7f9e;
+  }
+
+  /* كارت مغلق لكنه يظهر بشكل جذاب */
+  .card:not(.red):not(.green):not(.gray) {
+    background: linear-gradient(145deg, #21263b, #101624);
+    box-shadow: 0 12px 22px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.1);
+    border: 1px solid #ffaa66aa;
+  }
+
+  @keyframes fadePop {
+    0% { opacity: 0; transform: scale(0.8) rotateY(30deg); }
+    100% { opacity: 1; transform: scale(1) rotateY(0); }
+  }
+
+  .card {
+    animation: fadePop 0.3s ease-out;
+  }
+
+  /* تكيف الجوال بشكل ممتاز مع تكبير منطقة اللمس */
+  @media (max-width: 640px) {
+    body {
+      padding: 12px 12px 30px;
+    }
+    .card {
+      width: 80px;
+      height: 120px;
+      font-size: 2.4rem;
+      border-radius: 16px;
+    }
+    .inputs-container {
+      padding: 10px 15px;
+      gap: 10px;
+    }
+    input {
+      width: 150px;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+    }
+    button {
+      padding: 8px 20px;
+      font-size: 1rem;
+    }
+    #turnDisplay {
+      font-size: 1.2rem;
+    }
+    .message {
+      font-size: 0.9rem;
+      padding: 8px 16px;
+    }
+    #knight-credit {
+      font-size: 20px;
+      top: 6px;
+      right: 12px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .card {
+      width: 70px;
+      height: 105px;
+      font-size: 2rem;
+    }
+    .cards-container {
+      gap: 12px;
+    }
+  }
+
+  .glow-winner {
+    animation: winPulse 0.8s ease-out;
+  }
+
+  @keyframes winPulse {
+    0% { text-shadow: 0 0 0 gold; }
+    50% { text-shadow: 0 0 20px rgb(255, 200, 0), 0 0 8px orange; }
+    100% { text-shadow: 0 0 0 gold; }
+  }
+
+  footer {
+    margin-top: 20px;
+    font-size: 0.7rem;
+    opacity: 0.6;
+    color: #ccb;
+  }
+</style>
+</head>
+<body>
+
+
+<h1>✨ لعبة الكروت ✨</h1>
+
+<div class="inputs-container">
+  <input id="player1" type="text" placeholder="🔥 اسم البطل الأول" autocomplete="off" />
+  <input id="player2" type="text" placeholder="💀 اسم البطل الثاني" autocomplete="off" />
+</div>
+
+<div class="buttons-container">
+  <button onclick="startGame()">🚀 ابدأ المعركة</button>
+  <button onclick="resetGame()">🔄 إعادة اللعبة</button>
+</div>
+
+<div id="turnDisplay" class="message"></div>
+<div id="resultMessage" class="message"></div>
+
+<div class="cards-container" id="cardsContainer"></div>
+<footer>🎴 اضغط على أي بطاقة — التفاعل لحظي و واضح!</footer>
+
+<script>
+  // ---------- STATE ----------
+  let players = [];            
+  let currentPlayerIndex = 0;
+  let lives = [1, 1];         
+  let deck = [];              
+  let gameActive = true;      
+  let winnerDeclared = false;
+
+  const cardsContainer = document.getElementById('cardsContainer');
+  const turnDisplayDiv = document.getElementById('turnDisplay');
+  const resultMsgDiv = document.getElementById('resultMessage');
+  const player1Input = document.getElementById('player1');
+  const player2Input = document.getElementById('player2');
+
+  // تأثير الضغط المباشر على العنصر (لمسة تفاعلية)
+  function addPressEffect(cardElement) {
+    if (!cardElement) return;
+    cardElement.classList.add('card-click-effect');
+    setTimeout(() => {
+      if (cardElement) cardElement.classList.remove('card-click-effect');
+    }, 180);
+  }
+
+  function showMessage(msg, isError = false) {
+    resultMsgDiv.textContent = msg;
+    resultMsgDiv.style.transition = '0.2s';
+    if (!isError) {
+      resultMsgDiv.style.borderRightColor = '#ffaa66';
+      resultMsgDiv.style.borderLeftColor = '#ffaa66';
+    } else {
+      resultMsgDiv.style.borderRightColor = '#ff5555';
+      resultMsgDiv.style.borderLeftColor = '#ff5555';
+      setTimeout(() => {
+        if (resultMsgDiv.textContent === msg) 
+          resultMsgDiv.style.borderRightColor = '#ff884d';
+      }, 800);
+    }
+  }
+
+  function updateTurnUI() {
+    if (!gameActive || winnerDeclared) return;
+    turnDisplayDiv.textContent = `🎲 ⚔️ دور ${players[currentPlayerIndex]} ⚔️ 🎲`;
+  }
+
+  function declareWinner(winnerName) {
+    gameActive = false;
+    winnerDeclared = true;
+    turnDisplayDiv.textContent = `🏆 النَّصرُ لـ ${winnerName} 🏆`;
+    showMessage(`🎉 تهانينا ${winnerName}! لقد سحق الخصم وأثبت جدارته 🎉`);
+    turnDisplayDiv.classList.add('glow-winner');
+    setTimeout(() => turnDisplayDiv.classList.remove('glow-winner'), 1000);
+  }
+
+  function generateDeck() {
+    const newDeck = [];
+    let redNumber = Math.floor(Math.random() * 10) + 1;
+    let greenNumber = Math.floor(Math.random() * 10) + 1;
+    while (greenNumber === redNumber) {
+      greenNumber = Math.floor(Math.random() * 10) + 1;
+    }
+    newDeck.push({ number: redNumber, type: 'red', opened: false });
+    newDeck.push({ number: greenNumber, type: 'green', opened: false });
+    for (let i = 1; i <= 10; i++) {
+      if (i !== redNumber && i !== greenNumber) {
+        newDeck.push({ number: i, type: 'gray', opened: false });
+      }
+    }
+    // خلط فيشر-ييتس
+    for (let i = newDeck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [newDeck[i], newDeck[j]] = [newDeck[j], newDeck[i]];
+    }
+    return newDeck;
+  }
+
+  function renderCards() {
+    cardsContainer.innerHTML = '';
+    if (!deck.length) return;
+
+    deck.forEach((card, idx) => {
+      const cardDiv = document.createElement('div');
+      cardDiv.className = 'card';
+      cardDiv.textContent = card.number;
+      
+      if (card.opened) {
+        cardDiv.classList.add(card.type);
+      } else {
+        // كرت مغلق له ستايل مميز (دون class red/green/gray)
+        cardDiv.style.background = "linear-gradient(145deg, #21263b, #101624)";
+        cardDiv.style.boxShadow = "0 12px 22px rgba(0,0,0,0.7)";
+        cardDiv.style.border = "1px solid #ffaa66aa";
+      }
+      
+      // ربط حدث الضغط مع تأثير فوري جدا
+      cardDiv.onclick = (e) => {
+        e.stopPropagation();
+        // إضافة تأثير اللمس قبل أي شيء (واضح جداً)
+        addPressEffect(cardDiv);
+        
+        if (!gameActive || winnerDeclared) {
+          showMessage('⚠️ انتهت المعركة! ابدأ لعبة جديدة للإثارة.', true);
+          return;
+        }
+        if (card.opened) {
+          showMessage(`📛 هذا الكارت تم فتحه مسبقًا، اختر كارتًا آخر!`, true);
+          return;
+        }
+        // تنفيذ منطق الكارت بعد التأثير البصري مباشرة
+        handleCardClick(idx);
+      };
+      cardsContainer.appendChild(cardDiv);
+    });
+  }
+
+  function handleCardClick(index) {
+    if (!gameActive || winnerDeclared) return;
+    const card = deck[index];
+    if (card.opened) return;
+
+    // فتح الكارت
+    card.opened = true;
+    const currentPlayer = players[currentPlayerIndex];
+    let message = '';
+
+    // معالجة نوع البطاقة
+    if (card.type === 'green') {
+      lives[currentPlayerIndex]++;
+      message = `🌿 ${currentPlayer} حصل على كارت الإنعاش! +1 روح ❤️  → ${lives[currentPlayerIndex]} أرواح`;
+      showMessage(message);
+    } 
+    else if (card.type === 'red') {
+      if (lives[currentPlayerIndex] > 1) {
+        lives[currentPlayerIndex]--;
+        message = `🔥 ${currentPlayer} وقع في فخ الكارت الأحمر! خسر روحًا ❤️‍🩹 → ${lives[currentPlayerIndex]} أرواح متبقية`;
+        showMessage(message);
+      } 
+      else {
+        lives[currentPlayerIndex]--;
+        message = `💀 ${currentPlayer} سقط بلا روح! لقد خسر المعركة بالكامل 💀`;
+        showMessage(message);
+        renderCards(); 
+        const winner = players[1 - currentPlayerIndex];
+        declareWinner(winner);
+        renderCards();
+        return;
+      }
+    }
+    else { // gray
+      message = `🌀 ${currentPlayer} فتح كارتًا محايدًا (${card.number}) .. لا شيء يحدث. استمر!`;
+      showMessage(message);
+    }
+
+    // تحديث العرض بعد تغيير حالة الكارت
+    renderCards();
+
+    if (!gameActive || winnerDeclared) return;
+
+    // تبديل الدور
+    currentPlayerIndex = 1 - currentPlayerIndex;
+    updateTurnUI();
+
+    // تحقق أمان: إذا كان اللاعب الحالي قد مات بسبب تأثير سابق غير متوقع
+    if (lives[currentPlayerIndex] <= 0) {
+      const winner = players[1 - currentPlayerIndex];
+      declareWinner(winner);
+      renderCards();
+      return;
+    }
+  }
+
+  // بدء اللعبة
+  function startGame() {
+    const p1 = player1Input.value.trim();
+    const p2 = player2Input.value.trim();
+    if (!p1 || !p2) {
+      alert('❗ يرجى كتابة اسمَي اللاعبين لبدء الملحمة ❗');
+      return;
+    }
+
+    players = [p1, p2];
+    currentPlayerIndex = 0;
+    lives = [1, 1];
+    gameActive = true;
+    winnerDeclared = false;
+    
+    deck = generateDeck();
+    renderCards();
+    
+    updateTurnUI();
+    turnDisplayDiv.style.transform = 'scale(1.02)';
+    setTimeout(() => { if(turnDisplayDiv) turnDisplayDiv.style.transform = ''; }, 300);
+  }
+
+  function resetGame() {
+    players = [];
+    currentPlayerIndex = 0;
+    lives = [1, 1];
+    deck = [];
+    gameActive = true;
+    winnerDeclared = false;
+    cardsContainer.innerHTML = '';
+    turnDisplayDiv.textContent = '';
+    resultMsgDiv.textContent = '';
+    player1Input.value = '';
+    player2Input.value = '';
+    showMessage('🔄 تمت إعادة اللعبة. أدخل الأسماء وابدأ المغامرة!');
+  }
+
+  window.addEventListener('load', () => {
+    showMessage('🎴 اضغط على أي بطاقة — ستلمس التفاعل الفوري! 🎴');
+    cardsContainer.style.touchAction = 'manipulation';
+  });
+</script>
+</body>
+</html>

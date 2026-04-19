@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+<title>🎮 لعبة XO المطورة | تحدي الأذكياء</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap');
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background: radial-gradient(circle at 10% 30%, #0a0f1e, #03050b);
+    font-family: 'Tajawal', sans-serif;
+    min-height: 100vh;
+    padding: 20px 16px 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+  }
+
+  /* خلفية نجوم رهيبة */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: radial-gradient(2px 2px at 20px 30px, #fff, rgba(0,0,0,0)),
+                      radial-gradient(1px 1px at 80px 150px, #ffb347, rgba(0,0,0,0));
+    background-size: 200px 200px, 150px 150px;
+    background-repeat: repeat;
+    opacity: 0.3;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* شعار الفارس الثابت */
+  #knight-credit {
+    position: fixed;
+    top: 12px;
+    right: 18px;
+    font-family: 'Tajawal', monospace;
+    font-weight: 800;
+    font-size: 26px;
+    background: linear-gradient(135deg, #ffb347, #ff6b6b);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: 0 0 8px rgba(255,107,107,0.6);
+    z-index: 999;
+    letter-spacing: 1px;
+    backdrop-filter: blur(4px);
+    padding: 4px 12px;
+    border-radius: 40px;
+    background-color: rgba(0,0,0,0.3);
+  }
+
+  h1 {
+    font-size: clamp(2.5rem, 9vw, 4rem);
+    font-weight: 900;
+    background: linear-gradient(120deg, #FFDEE9, #FFB5A7, #FF6A88);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin: 0 0 15px 0;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.4);
+    letter-spacing: 2px;
+    animation: shimmer 4s linear infinite;
+  }
+
+  @keyframes shimmer {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 200% 50%; }
+  }
+
+  /* لوحة المعلومات */
+  .info-panel {
+    background: rgba(10, 20, 35, 0.7);
+    backdrop-filter: blur(12px);
+    border-radius: 60px;
+    padding: 12px 28px;
+    margin: 10px auto 20px;
+    width: fit-content;
+    border: 1px solid rgba(255, 140, 80, 0.5);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+  }
+
+  .info {
+    font-size: clamp(1.2rem, 5vw, 1.8rem);
+    font-weight: 800;
+    color: #FFE6C7;
+    text-shadow: 0 0 6px #ff884d;
+    letter-spacing: 0.5px;
+    transition: all 0.3s ease;
+  }
+
+  /* رقعة اللعب - متجاوبة مع الجوال */
+  .board {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(85px, 130px));
+    grid-template-rows: repeat(3, minmax(85px, 130px));
+    gap: 14px;
+    justify-content: center;
+    margin: 20px auto;
+    background: rgba(0,0,0,0.2);
+    padding: 12px;
+    border-radius: 48px;
+  }
+
+  /* الخانات بتصميم ثلاثي الأبعاد - بدون ألوان حمراء أو خضراء */
+  .cell {
+    background: linear-gradient(145deg, #181e2c, #0c1120);
+    border-radius: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3.2rem;
+    font-weight: 900;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+    box-shadow: 0 12px 20px -8px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.1);
+    border: 1px solid rgba(255, 160, 80, 0.5);
+    color: #f7e9d7;
+    text-shadow: 0 2px 6px black;
+    aspect-ratio: 1 / 1;
+  }
+
+  /* تأثير الضغط على الخانة (تفاعل فوري وواضح جداً) */
+  .cell:active {
+    transform: scale(0.92);
+    transition: 0.05s;
+    filter: brightness(1.2);
+    box-shadow: 0 4px 12px black;
+  }
+
+  /* أنيميشن لمس إضافي عند النقر */
+  .cell-tap-effect {
+    animation: cellPop 0.2s ease-out forwards;
+  }
+
+  @keyframes cellPop {
+    0% { transform: scale(1); }
+    50% { transform: scale(0.92); filter: brightness(1.3); box-shadow: 0 0 0 3px rgba(255,200,100,0.8);}
+    100% { transform: scale(1); filter: brightness(1); }
+  }
+
+  /* ألوان X و O - أنيقة بدون أحمر/أخضر، فقط تدرجات رمادية/ذهبية */
+  .cell.X-move {
+    background: linear-gradient(135deg, #4a3f6e, #2a2342);
+    box-shadow: 0 0 18px #b77eff, inset 0 0 8px rgba(255,215,0,0.4);
+    color: #fff0cc;
+    text-shadow: 0 0 10px #ffcc88;
+  }
+
+  .cell.O-move {
+    background: linear-gradient(135deg, #3e5a6b, #253c4a);
+    box-shadow: 0 0 18px #6bc5ff, inset 0 0 8px rgba(100,200,255,0.4);
+    color: #eafbff;
+    text-shadow: 0 0 8px #88ddff;
+  }
+
+  /* أزرار أنيقة */
+  .buttons-container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 18px;
+    margin-top: 25px;
+  }
+
+  .button {
+    padding: 12px 28px;
+    background: linear-gradient(95deg, #1e2a3e, #0f172a);
+    border: none;
+    border-radius: 60px;
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: #ffeedd;
+    cursor: pointer;
+    box-shadow: 0 8px 14px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,140,80,0.3);
+    transition: all 0.2s ease;
+    font-family: 'Tajawal', sans-serif;
+    letter-spacing: 1px;
+  }
+
+  .button:hover {
+    transform: translateY(-3px);
+    background: linear-gradient(95deg, #ff6a4b, #ff3b2f);
+    box-shadow: 0 12px 20px rgba(255, 70, 50, 0.4);
+    color: white;
+  }
+
+  .button:active {
+    transform: translateY(2px);
+  }
+
+  /* شاشة البداية بتصميم زجاجي فاخر */
+  .start-screen {
+    background: rgba(5, 8, 20, 0.96);
+    backdrop-filter: blur(18px);
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    z-index: 1000;
+    transition: 0.3s;
+    padding: 20px;
+  }
+
+  .start-screen h2 {
+    font-size: 2rem;
+    background: linear-gradient(135deg, #ffb347, #ff6b6b);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 25px;
+    font-weight: 800;
+  }
+
+  .start-screen input {
+    padding: 16px 22px;
+    margin: 10px 8px;
+    border: none;
+    border-radius: 50px;
+    font-size: 1.1rem;
+    width: 250px;
+    background: #11182a;
+    color: #f5e6d3;
+    text-align: center;
+    border: 1px solid #ff884d;
+    transition: all 0.2s;
+    font-family: 'Tajawal', sans-serif;
+  }
+
+  .start-screen input:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px #ff6644;
+    background: #1e2a3a;
+    transform: scale(1.02);
+  }
+
+  .start-screen button {
+    margin-top: 30px;
+    padding: 14px 40px;
+    font-size: 1.3rem;
+  }
+
+  /* تنسيق الجوال بشكل ممتاز */
+  @media (max-width: 550px) {
+    .board {
+      gap: 12px;
+    }
+    .cell {
+      font-size: 2.4rem;
+    }
+    .button {
+      padding: 8px 20px;
+      font-size: 1rem;
+    }
+    .info {
+      font-size: 1rem;
+    }
+    .start-screen input {
+      width: 200px;
+      padding: 12px 16px;
+    }
+    #knight-credit {
+      font-size: 20px;
+      top: 8px;
+      right: 12px;
+    }
+  }
+
+  @media (max-width: 380px) {
+    .board {
+      gap: 8px;
+    }
+    .cell {
+      font-size: 1.8rem;
+    }
+  }
+
+  /* تأثير الفوز - اللون الأخضر يظهر هنا فقط عند فوز أحد اللاعبين */
+  .win-glow {
+    animation: winGreenFlash 0.7s ease-out;
+    color: #aaffaa !important;
+    text-shadow: 0 0 15px #00ff88 !important;
+  }
+
+  @keyframes winGreenFlash {
+    0% { text-shadow: 0 0 0 #00ff88; color: #FFE6C7; }
+    40% { text-shadow: 0 0 20px #00ffaa, 0 0 8px #33ff88; color: #ccffcc; background: rgba(0,255,100,0.15); border-radius: 60px; }
+    100% { text-shadow: 0 0 5px #88ffaa; color: #e6ffe6; }
+  }
+
+  footer {
+    margin-top: 25px;
+    font-size: 0.7rem;
+    opacity: 0.6;
+    color: #ccb;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+
+
+<h1> لعبة XO المطورة </h1>
+
+<div class="info-panel">
+  <div id="info" class="info">✨ أهلاً بالمتحدين ✨</div>
+</div>
+
+<div class="board" id="board"></div>
+
+<div class="buttons-container">
+  <button class="button" id="reset" style="display:none;">🔄 إعادة الجولة</button>
+  <button class="button" id="restart" style="display:none;">🌟 بداية جديدة</button>
+</div>
+
+<footer> اضغط على أي خانة — استمتع بتجربة XO المطورة </footer>
+
+<!-- شاشة إدخال الأسماء -->
+<div class="start-screen" id="startScreen">
+
+  <input type="text" id="playerXName" placeholder="🎭 اسم لاعب X" autocomplete="off">
+  <input type="text" id="playerOName" placeholder="🎭 اسم لاعب O" autocomplete="off">
+  <button class="button" id="startBtn">🚀 ابدأ المعركة</button>
+</div>
+
+<script>
+  // ---------- عناصر DOM ----------
+  const boardElement = document.getElementById('board');
+  const infoDiv = document.getElementById('info');
+  const resetBtn = document.getElementById('reset');
+  const restartBtn = document.getElementById('restart');
+  const startScreenDiv = document.getElementById('startScreen');
+  const playerXInput = document.getElementById('playerXName');
+  const playerOInput = document.getElementById('playerOName');
+  const startBtn = document.getElementById('startBtn');
+
+  let cells = [];            
+  let playerNames = { X: "X", O: "O" };
+  let currentPlayer = 'X';   
+  let moves = { X: [], O: [] };
+  let gameActive = true;
+  let winnerDeclared = false;
+
+  // مصفوفة الفوز الثمانية
+  const winningCombos = [
+    [0,1,2], [3,4,5], [6,7,8],
+    [0,3,6], [1,4,7], [2,5,8],
+    [0,4,8], [2,4,6]
+  ];
+
+  // إنشاء رقعة اللعب (9 خانات)
+  function buildBoard() {
+    boardElement.innerHTML = '';
+    cells = [];
+    for (let i = 0; i < 9; i++) {
+      const cellDiv = document.createElement('div');
+      cellDiv.classList.add('cell');
+      cellDiv.setAttribute('data-index', i);
+      // عرض الأرقام 1-9 في البداية (دليل للمبتدئين)
+      cellDiv.textContent = (i + 1).toString();
+      cellDiv.addEventListener('click', (e) => onCellClick(e, i));
+      boardElement.appendChild(cellDiv);
+      cells.push(cellDiv);
+    }
+  }
+
+  // تأثير اللمس/الضغط الفوري
+  function addPressEffect(cellElement) {
+    if (!cellElement) return;
+    cellElement.classList.add('cell-tap-effect');
+    setTimeout(() => {
+      if (cellElement) cellElement.classList.remove('cell-tap-effect');
+    }, 160);
+  }
+
+  // تحديث واجهة النص (دور اللاعب)
+  function updateTurnText() {
+    if (!gameActive || winnerDeclared) return;
+    infoDiv.textContent = `🎲 دور ${playerNames[currentPlayer]} (${currentPlayer}) 🎲`;
+    // إزالة أي أثر للأخضر من الرسائل السابقة
+    infoDiv.classList.remove('win-glow');
+  }
+
+  // نهاية اللعبة وإعلان الفائز - هنا يظهر اللون الأخضر
+  function declareWinner(winnerSymbol) {
+    gameActive = false;
+    winnerDeclared = true;
+    const winnerName = playerNames[winnerSymbol];
+    infoDiv.textContent = `🏆 الفائز هو ${winnerName} 🏆`;
+    // تأثير اللون الأخضر الجميل (فقط عند الفوز)
+    infoDiv.classList.add('win-glow');
+    setTimeout(() => {
+      // نزيل الكلاس لكن نبقي النص جميلاً
+      if (infoDiv) infoDiv.classList.remove('win-glow');
+    }, 1200);
+    
+    // تعطيل النقر على الخانات
+    cells.forEach(cell => {
+      cell.style.cursor = 'default';
+    });
+    resetBtn.style.display = 'inline-block';
+    restartBtn.style.display = 'inline-block';
+  }
+
+  // التحقق من الفوز (آخر 3 تحركات فقط)
+  function checkWin(player) {
+    const playerMoves = moves[player];
+    if (playerMoves.length < 3) return false;
+    return winningCombos.some(combo => combo.every(index => playerMoves.includes(index)));
+  }
+
+  // التحقق من التعادل (بدون تغيير لون أخضر، فقط رسالة عادية)
+  function checkDraw() {
+    const allFilled = cells.every(cell => cell.textContent === 'X' || cell.textContent === 'O');
+    if (allFilled && gameActive && !winnerDeclared) {
+      gameActive = false;
+      winnerDeclared = true;
+      infoDiv.textContent = `🤝 تعادل! أذهان متساوية 🤝`;
+      // لا نضيف أخضر هنا، فقط تعادل عادي
+      infoDiv.classList.remove('win-glow');
+      resetBtn.style.display = 'inline-block';
+      restartBtn.style.display = 'inline-block';
+      return true;
+    }
+    return false;
+  }
+
+  // منطق النقر على الخلية
+  function onCellClick(event, idx) {
+    const cell = cells[idx];
+    addPressEffect(cell);
+
+    if (!gameActive || winnerDeclared) {
+      return;
+    }
+    // إذا كانت الخلية مشغولة برمز X أو O
+    if (cell.textContent === 'X' || cell.textContent === 'O') {
+      infoDiv.textContent = `⚠️ هذه الخانة مشغولة يا ${playerNames[currentPlayer]}!`;
+      setTimeout(() => {
+        if (gameActive && !winnerDeclared) updateTurnText();
+      }, 800);
+      return;
+    }
+
+    // تسجيل الحركة
+    cell.textContent = currentPlayer;
+    // إضافة كلاس لوني مميز للخانة (بدون أحمر أو أخضر، ألوان أنيقة أرجواني/أزرق)
+    if (currentPlayer === 'X') {
+      cell.classList.add('X-move');
+      cell.classList.remove('O-move');
+    } else {
+      cell.classList.add('O-move');
+      cell.classList.remove('X-move');
+    }
+    
+    moves[currentPlayer].push(idx);
+    
+    // إزالة أقدم حركة إذا زاد العدد عن 3
+    if (moves[currentPlayer].length > 3) {
+      const removedIdx = moves[currentPlayer].shift();
+      const removedCell = cells[removedIdx];
+      if (removedCell && (removedCell.textContent === 'X' || removedCell.textContent === 'O')) {
+        removedCell.textContent = (removedIdx + 1).toString();
+        removedCell.classList.remove('X-move', 'O-move');
+      }
+    }
+    
+    // التحقق من الفوز بعد التحديث
+    if (checkWin(currentPlayer)) {
+      declareWinner(currentPlayer);
+      return;
+    }
+    
+    // التحقق من التعادل
+    if (checkDraw()) return;
+    
+    // تبديل الدور
+    currentPlayer = (currentPlayer === 'X') ? 'O' : 'X';
+    updateTurnText();
+  }
+
+  // إعادة تعيين اللعبة (نفس اللاعبين)
+  function resetGame() {
+    moves = { X: [], O: [] };
+    currentPlayer = 'X';
+    gameActive = true;
+    winnerDeclared = false;
+    
+    cells.forEach((cell, i) => {
+      cell.textContent = (i + 1).toString();
+      cell.classList.remove('X-move', 'O-move', 'cell-tap-effect');
+      cell.style.cursor = 'pointer';
+    });
+    updateTurnText();
+    resetBtn.style.display = 'none';
+    restartBtn.style.display = 'inline-block';
+    infoDiv.classList.remove('win-glow');
+  }
+
+  // بداية كاملة (إعادة تشغيل اللعبة بأسماء جديدة)
+  function fullRestart() {
+    startScreenDiv.style.display = 'flex';
+    resetBtn.style.display = 'none';
+    restartBtn.style.display = 'none';
+    gameActive = true;
+    winnerDeclared = false;
+    moves = { X: [], O: [] };
+    currentPlayer = 'X';
+    playerNames = { X: "X", O: "O" };
+    infoDiv.textContent = "🌟 انتظر بدء المعركة";
+    infoDiv.classList.remove('win-glow');
+    
+    buildBoard();     // يعيد تهيئة cells و الأرقام
+    cells = Array.from(document.querySelectorAll('.cell'));
+    cells.forEach((cell, idx) => {
+      cell.addEventListener('click', (e) => onCellClick(e, idx));
+    });
+    
+    playerXInput.value = '';
+    playerOInput.value = '';
+  }
+
+  // بدء اللعبة بعد إدخال الأسماء
+  function startGameWithNames() {
+    const nameX = playerXInput.value.trim();
+    const nameO = playerOInput.value.trim();
+    if (nameX === "" && nameO === "") {
+      playerNames = { X: "X المتحدي", O: "O البطل" };
+    } else {
+      playerNames.X = nameX !== "" ? nameX : "X Legend";
+      playerNames.O = nameO !== "" ? nameO : "O Warrior";
+    }
+    
+    gameActive = true;
+    winnerDeclared = false;
+    moves = { X: [], O: [] };
+    currentPlayer = 'X';
+    
+    buildBoard();
+    cells = Array.from(document.querySelectorAll('.cell'));
+    cells.forEach((cell, idx) => {
+      cell.addEventListener('click', (e) => onCellClick(e, idx));
+    });
+    
+    updateTurnText();
+    startScreenDiv.style.display = 'none';
+    resetBtn.style.display = 'none';
+    restartBtn.style.display = 'inline-block';
+    infoDiv.classList.remove('win-glow');
+  }
+
+  // ---- ربط الأزرار ----
+  resetBtn.onclick = () => {
+    if (!gameActive || winnerDeclared) {
+      resetGame();
+    } else {
+      resetGame();
+    }
+  };
+  
+  restartBtn.onclick = () => {
+    fullRestart();
+  };
+  
+  startBtn.onclick = () => {
+    startGameWithNames();
+  };
+  
+  // بناء الرقعة أول مرة
+  buildBoard();
+  cells = Array.from(document.querySelectorAll('.cell'));
+  cells.forEach((cell, idx) => {
+    cell.addEventListener('click', (e) => onCellClick(e, idx));
+  });
+  
+  // إعداد شاشة البداية
+  startScreenDiv.style.display = 'flex';
+  resetBtn.style.display = 'none';
+  restartBtn.style.display = 'none';
+  infoDiv.textContent = "✨ أدخل أسمائك وابدأ التحدي ✨";
+</script>
+</body>
+</html>
